@@ -16,6 +16,21 @@ python3 scripts/validate.py
 
 Python 3 is sufficient for the local reference checks (only the standard library, including SQLite). No SAP tenant or cloud credentials are needed for this path. For the HANA implementation path, use a personally authorized SAP HANA Cloud environment and follow [environment preparation](docs/environment.md).
 
+## Expected reference validation
+
+Running `python3 scripts/validate.py` against the bundled synthetic data should finish with a PASS message. The baseline assertions in the script expect:
+
+| Market | Order lines | Ordered qty | Shipped qty | Open qty | Order value (cents) |
+|---|---:|---:|---:|---:|---:|
+| AMER | 6 | 60 | 49 | 11 | 76,000 |
+| APAC | 3 | 30 | 12 | 18 | 34,500 |
+| EMEA | 3 | 23 | 23 | 0 | 42,500 |
+| Total | 12 | 113 | 84 | 29 | 153,000 |
+
+The model should preserve one row per order line even though individual lines can have multiple shipment events. Two order lines have no shipped quantity. The script also tests that an intentionally inserted overshipment is detected and then rolls that change back. A mismatch is a reason to investigate the transformation or fixture, not to weaken the assertions.
+
+These are expected results derived from the reference script, not a claim of execution in SAP HANA Cloud. The portable checks validate the synthetic business logic using SQLite; a HANA implementation still needs independent sandbox validation.
+
 ## Business scenario and architecture
 
 Aurora wants to track order value and delivery fulfillment across sales regions. Separate source formats must be standardized; product and customer descriptions should enrich the transactional facts without changing their grain; delivery events must be summarized before joining; regional analysts should only see their authorized data.
