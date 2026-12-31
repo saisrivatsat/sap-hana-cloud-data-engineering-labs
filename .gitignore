@@ -1,0 +1,16 @@
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+default-env.json
+default-services.json
+*.pem
+*.key
+*.p12
+*.sqlite
+*.db
+*.log
+.DS_Store
